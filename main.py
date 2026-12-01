@@ -72,7 +72,7 @@ def ev(b,s):
  if n<=10:t+=t//6
  if n<=6:t+=t//6
  return t if s==0 else -t
-TT={};ND=[0]
+TT={};ND=[0];KL={}
 class TO(Exception):pass
 def qs(b,s,a,be):
  ND[0]+=1
@@ -92,10 +92,15 @@ def sr(b,s,d,a,be,nc):
  ND[0]+=1
  if ND[0]>28000:raise TO
  k=bytes(b)+bytes((s,));h=TT.get(k)
- if h and h[0]>=d:return h[1]
+ if h and h[0]>=d:
+  g=h[3]
+  if g==0 or(g==1 and h[1]>=be)or(g==2 and h[1]<=a):return h[1]
  ms=gen(b,s)
  if not ms:return-90000-d
- o=1-s
+ o=1-s;a0=a;kk=KL.get(d)
+ if kk:
+  for x in ms:
+   if x==kk:ms.remove(x);ms.insert(0,x);break
  if h and h[2]:
   for x in ms:
    if x==h[2]:ms.remove(x);ms.insert(0,x);break
@@ -104,8 +109,10 @@ def sr(b,s,d,a,be,nc):
   cap,p=do(b,pt);w=-sr(b,o,d-1,-be,-a,0 if cap else nc+1);un(b,pt,cap,p)
   if w>v:v=w;bm=pt
   if v>a:a=v
-  if a>=be:break
- TT[k]=(d,v,bm)
+  if a>=be:
+   if not cap:KL[d]=pt
+   break
+ TT[k]=(d,v,bm,1 if v>=be else 2 if v<=a0 else 0)
  return v
 def nm(pt):
  return "".join(F[C[x]]+str(R[x]+1)for x in pt)
@@ -115,7 +122,7 @@ def best(b,s,nc,legal):
  cand=[mp[m]for m in legal if m in mp]or ms
  if len(cand)==1:return nm(cand[0])
  o=1-s;bm=cand[0];ND[0]=0
- for D in range(4,11):
+ for D in range(4,13):
   bv=-999999;bh=-1;cm=None;sc=[]
   try:
    for pt in cand:
