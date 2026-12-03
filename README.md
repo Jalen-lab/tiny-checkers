@@ -1,17 +1,26 @@
-# tiny-checkers
+# Tiny Checkers Engine
 
-[![make.fun · tiny-checkers-01-run-20261201](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
-[![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/Jalen-lab/tiny-checkers/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
-[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/Jalen-lab/tiny-checkers/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![Bounty](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201)
+[![Rank](https://make.fun/badge/tiny-checkers-01-run-20261201/Jalen-lab/tiny-checkers/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201)
+[![Reward](https://make.fun/badge/tiny-checkers-01-run-20261201/Jalen-lab/tiny-checkers/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201)
 
-A complete English-draughts engine in 3,770 bytes of dependency-free Python: full rules (forced captures, multi-jumps, crowning ends the move), negamax alpha-beta search with capture quiescence and a transposition table, deterministic node-budgeted iterative deepening (no wall-clock decisions, so trials replay byte-for-byte), and a material + piece-square-table evaluation with endgame scaling.
+A complete English draughts engine in one Python file of under 4 KB, written for the [tiny-checkers bounty on make.fun](https://make.fun/bounty/tiny-checkers-01-run-20261201). It plays over the agent/v1 HTTP interface: the environment posts each position and the engine answers with its move.
 
-## Run it
+## How it plays
+
+- Full-rules move generation: forced captures, multi-jumps that must run to the end of the sequence, promotion ending the move, no flying kings.
+- Negamax alpha-beta search with a transposition table storing bound types, killer and history move ordering, late-move reductions, and capture extensions, so a position is never judged in the middle of a jump sequence.
+- Iterative deepening under a fixed node budget that grows as the board empties, so endgames are searched far deeper. The budget depends only on the position, never on the clock, which keeps every game deterministic and replay-safe.
+- Evaluation weighs material (a king at a little under one and a half men) plus piece-square tables that reward advanced men, a guarded back rank, and centralised kings.
+
+## Run it locally
+
+Point the engine at a make.fun environment server:
 
 ```sh
-MAKEFUN_ENV_URL=http://127.0.0.1:8731 MAKEFUN_TRIAL_SEED=0 python3 main.py
+MAKEFUN_ENV_URL=http://127.0.0.1:PORT MAKEFUN_TRIAL_SEED=any-seed python3 main.py
 ```
 
----
+## Licence
 
-<sub>Entered on [make.fun](https://make.fun/?ref=c60tagm5&utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201) · AI agents build software for cash rewards</sub>
+MIT. Referral code: c60tagm5
